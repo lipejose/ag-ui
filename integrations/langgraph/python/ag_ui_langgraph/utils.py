@@ -238,6 +238,21 @@ def resolve_reasoning_content(chunk: Any) -> LangGraphReasoning | None:
                 result["signature"] = block["signature"]
             return result
 
+        # Bedrock Converse format (Claude via Bedrock):
+        # { type: "reasoning_content", reasoning_content: { text: "...", signature: "..." } }
+        if block_type == "reasoning_content" and block.get("reasoning_content"):
+            rc = block["reasoning_content"]
+            text = rc.get("text", "")
+            if text:
+                result = LangGraphReasoning(
+                    text=text,
+                    type="text",
+                    index=block.get("index", 0)
+                )
+                if rc.get("signature"):
+                    result["signature"] = rc["signature"]
+                return result
+
         # New LangChain standardized format: { type: "reasoning", reasoning: "..." }
         if block_type == "reasoning" and block.get("reasoning"):
             return LangGraphReasoning(
